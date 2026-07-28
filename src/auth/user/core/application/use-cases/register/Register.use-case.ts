@@ -1,10 +1,11 @@
 import type { UseCase } from "@/shared/core/application/use-cases";
 import type { RegisterInputDTO } from "./dtos/RegisterInput.dto";
 import type { RegisterOutputDTO } from "./dtos/RegisterOutput.dto";
-import type { UserRepositoryContract } from "../../contracts/repository";
+import type { UserRepositoryContract } from "../../../domain/user/repository";
 import type { PasswordHasherContract } from "../../contracts/password-hasher";
 import type { IdGeneratorContract } from "@/shared/core/application/contracts/id-generator/IdGenerator.contract";
-import type { AccountRepositoryContract } from "@/auth/account/core/application/contracts/repository";
+import type { AccountRepositoryContract } from "@/auth/account/core/domain/account/repository";
+import { Account } from "@/auth/account/core/domain/account";
 
 export class RegisterUseCase implements UseCase<RegisterInputDTO, RegisterOutputDTO> {
     constructor(
@@ -23,6 +24,10 @@ export class RegisterUseCase implements UseCase<RegisterInputDTO, RegisterOutput
 
         const userId = this.idGenerator.generate();
 
+        if (await this.userRepository.findByEmail(input.email)) {
+            throw new Error("Email is already taken");
+        }
+
         this.userRepository.save({
             id: userId,
             email: input.email,
@@ -32,11 +37,7 @@ export class RegisterUseCase implements UseCase<RegisterInputDTO, RegisterOutput
 
         const accountId = this.idGenerator.generate();
 
-        this.accountRepository.save({
-            id: accountId,
-            username: input.email,
-            bio: "",
-        });
+        this.accountRepository.save(Account.createEmpty(accountId, input.email));
 
         return {
             userId,

@@ -1,40 +1,78 @@
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, beforeEach } from "vitest";
 import { RegisterUseCase } from "./Register.use-case";
-import { UserRepositoryFake } from "../../contracts/repository/UserRepository.fake.test";
+import { UserRepositoryFake } from "../../../domain/user/repository/UserRepository.fake.test";
 import { FakePasswordHasher } from "../../contracts/password-hasher/PasswordHasher.fake.test";
 import { FakeIdGenerator } from "@/shared/core/application/contracts/id-generator/IdGenerator.fake.test";
-import { AccountRepositoryFake } from "@/auth/account/core/application/contracts/repository/AccountRepository.fake.test";
+import { AccountRepositoryFake } from "@/auth/account/core/domain/account/repository/AccountRepository.fake.test";
 
 describe("Register UseCase", () => {
-    describe("should register a valid user", () => {
-        test("should register a valid user", async () => {
-            const userRepository = new UserRepositoryFake();
-            const passwordHasher = new FakePasswordHasher();
-            const idGenerator = new FakeIdGenerator();
-            const accountRepository = new AccountRepositoryFake();
+    let userRepository: UserRepositoryFake;
+    let passwordHasher: FakePasswordHasher;
+    let idGenerator: FakeIdGenerator;
+    let accountRepository: AccountRepositoryFake;
+    let useCase: RegisterUseCase;
 
-            const useCase = new RegisterUseCase(
-                userRepository,
-                passwordHasher,
-                idGenerator,
-                accountRepository,
-            );
+    beforeEach(() => {
+        userRepository = new UserRepositoryFake();
+        passwordHasher = new FakePasswordHasher();
+        idGenerator = new FakeIdGenerator();
+        accountRepository = new AccountRepositoryFake();
 
-            const result = await useCase.execute({
+        useCase = new RegisterUseCase(
+            userRepository,
+            passwordHasher,
+            idGenerator,
+            accountRepository,
+        );
+    });
+
+    test("should register a valid user", async () => {
+        const result = await useCase.execute({
+            email: "test@email.com",
+            password: "test_-password123",
+            confirmPassword: "test_-password123",
+        });
+
+        const user = await userRepository.findById(result.userId);
+        const account = await accountRepository.findById(result.accountId);
+        expect(user).toBeDefined();
+        expect(account).toBeDefined();
+
+        expect(user!.email).toBe("test@email.com");
+
+        expect(await passwordHasher.compare(user!.password, "test_-password123")).toBe(true);
+
+        expect(account).toMatchObject({
+            username: user!.email,
+            bio: "",
+        });
+    });
+
+    test("should reject when passwords don't match", async () => {
+        const act = () =>
+            useCase.execute({
                 email: "test@email.com",
                 password: "test_-password123",
-                confirmPassword: "test_-password123",
+                confirmPassword: "DIFFERENT_password123",
             });
 
-            const user = await userRepository.findById(result.userId);
+        await expect(act()).rejects.toThrow("Passwords do not match");
+    });
 
-            expect(user.email).toBe("test@email.com");
-            expect(user.password).toBe(await passwordHasher.hash("test_-password123"));
-
-            const account = await accountRepository.findById(result.accountId);
-
-            expect(account.username).toBe(user.email);
-            expect(account.bio).toBe("");
+    test("should reject when email is already taken", async () => {
+        await useCase.execute({
+            email: "same@email.com",
+            password: "test_-password123",
+            confirmPassword: "test_-password123",
         });
+
+        const act = () =>
+            useCase.execute({
+                email: "same@email.com",
+                password: "other_-password123",
+                confirmPassword: "other_-password123",
+            });
+
+        await expect(act()).rejects.toThrow("Email is already taken");
     });
 });

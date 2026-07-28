@@ -5,7 +5,7 @@ export class FakePasswordHasher implements PasswordHasherContract {
         return "hashed-password#" + password;
     }
 
-    async compare(password: string, hashedPassword: string): Promise<boolean> {
-        return hashedPassword === "hashed-password#" + password;
+    async compare(hashedPassword: string, password: string): Promise<boolean> {
+        return hashedPassword.includes("hashed-password#" + password);
     }
 }

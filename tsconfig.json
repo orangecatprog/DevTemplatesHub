@@ -1,4 +1,5 @@
 {
+    "$schema": "https://json.schemastore.org/tsconfig.json",
     "compilerOptions": {
         "target": "ESNext",
         "lib": ["ESNext"],
@@ -6,9 +7,7 @@
         "module": "Preserve",
         "moduleResolution": "bundler",
         "paths": {
-            "@/*": ["./src/*"],
-            "@shared/*": ["./src/Shared/*"],
-            "@auth/*": ["./src/Auth/*"]
+            "@/*": ["./src/*"]
         },
 
         "noEmit": true,
