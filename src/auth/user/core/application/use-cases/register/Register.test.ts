@@ -1,22 +1,22 @@
 import { describe, test, expect, beforeEach } from "vitest";
 import { RegisterUseCase } from "./Register.use-case";
-import { UserRepositoryFake } from "../../../domain/user/repository/UserRepository.fake.test";
+import { FakeUserRepository } from "../../../domain/user/repository/UserRepository.fake.test";
 import { FakePasswordHasher } from "../../contracts/password-hasher/PasswordHasher.fake.test";
 import { FakeIdGenerator } from "@/shared/core/application/contracts/id-generator/IdGenerator.fake.test";
-import { AccountRepositoryFake } from "@/auth/account/core/domain/account/repository/AccountRepository.fake.test";
+import { FakeAccountRepository } from "@/auth/account/core/domain/account/repository/AccountRepository.fake.test";
 
 describe("Register UseCase", () => {
-    let userRepository: UserRepositoryFake;
+    let userRepository: FakeUserRepository;
     let passwordHasher: FakePasswordHasher;
     let idGenerator: FakeIdGenerator;
-    let accountRepository: AccountRepositoryFake;
+    let accountRepository: FakeAccountRepository;
     let useCase: RegisterUseCase;
 
     beforeEach(() => {
-        userRepository = new UserRepositoryFake();
+        userRepository = new FakeUserRepository();
         passwordHasher = new FakePasswordHasher();
         idGenerator = new FakeIdGenerator();
-        accountRepository = new AccountRepositoryFake();
+        accountRepository = new FakeAccountRepository();
 
         useCase = new RegisterUseCase(
             userRepository,

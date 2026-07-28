@@ -1,9 +1,8 @@
 import type { UseCase } from "@/shared/core/application/use-cases";
-import type { RegisterInputDTO } from "./dtos/RegisterInput.dto";
-import type { RegisterOutputDTO } from "./dtos/RegisterOutput.dto";
+import type { RegisterInputDTO, RegisterOutputDTO } from "./dtos";
 import type { UserRepositoryContract } from "../../../domain/user/repository";
 import type { PasswordHasherContract } from "../../contracts/password-hasher";
-import type { IdGeneratorContract } from "@/shared/core/application/contracts/id-generator/IdGenerator.contract";
+import type { IdGeneratorContract } from "@/shared/core/application/contracts/id-generator";
 import type { AccountRepositoryContract } from "@/auth/account/core/domain/account/repository";
 import { Account } from "@/auth/account/core/domain/account";
 

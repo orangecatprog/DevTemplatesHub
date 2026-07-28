@@ -1,8 +1,8 @@
 import { FakeRepository } from "@/shared/core/application/contracts/repository/Repository.fake.test";
-import type { Account } from "..";
+import type { Account } from "../../../domain/account";
 import type { AccountRepositoryContract } from "./AccountRepository.contract";
 
-export class AccountRepositoryFake
+export class FakeAccountRepository
     extends FakeRepository<Account>
     implements AccountRepositoryContract
 {
