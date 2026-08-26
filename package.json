@@ -21,7 +21,7 @@
         "@eslint/json": "^2.0.1",
         "@eslint/markdown": "^8.0.3",
         "@types/bun": "latest",
-        "@vitest/coverage-v8": "^4.1.10",
+        "@vitest/coverage-v8": "^4.1.11",
         "commitizen": "^4.3.2",
         "cz-git": "^1.13.1",
         "eslint": "^10.7.0",
