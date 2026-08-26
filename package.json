@@ -23,7 +23,7 @@
         "@types/bun": "latest",
         "@vitest/coverage-v8": "^4.1.10",
         "commitizen": "^4.3.2",
-        "cz-git": "^1.13.1",
+        "cz-git": "^1.14.0",
         "eslint": "^10.7.0",
         "eslint-config-prettier": "^10.1.8",
         "globals": "^17.7.0",
